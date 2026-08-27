@@ -530,8 +530,9 @@ final readonly class IndexAjaxHandler implements AjaxHandlerInterface
                     echo "</div>";
                     $results['fslider'] = ob_get_clean();
                     ob_start();
-                    // Heresy: the slider stylesheet loads with this widget instead of inside every document
+                    // Heresy: the slider stylesheet and script load with this widget instead of inside every document
                     echo '<link rel="stylesheet" href="' . AmpConfig::get_web_path() . '/lib/modules/rhinoslider/css/rhinoslider-1.05.css" type="text/css" media="screen">';
+                    echo '<script src="' . AmpConfig::get_web_path() . '/lib/modules/rhinoslider/js/rhinoslider-1.05.min.js"></script>';
                     echo '<script>';
                     echo "$('#" . $fsname . "').rhinoslider({
                     showTime: 15000,

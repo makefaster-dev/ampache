@@ -70,10 +70,10 @@ foreach ($this->getGraphs() as $graph) { ?>
     <input type="hidden" name="action" value="<?php echo $this->e($this->getRequestAction()); ?>" />
     <input type="hidden" name="rendered_zoom" value="<?php echo $this->e($this->getZoom()); ?>" />
 </form>
-<?php // Heresy: the picker's stylesheet loads here instead of inside every document?>
+<?php // Heresy: the picker's stylesheet and script load here instead of inside every document?>
 <link rel="stylesheet" href="<?php echo $this->e($this->getWebPath()); ?>/lib/components/datetimepicker/jquery.datetimepicker.min.css" type="text/css" media="screen">
+<script src="<?php echo $this->e($this->getWebPath()); ?>/lib/components/datetimepicker/jquery.datetimepicker.full.min.js"></script>
 <script>
-    // the picker is a deferred script, so it only exists once the document has been parsed
     $(function () {
         $('#start_date').datetimepicker({
             format: 'Y-m-d H:i',

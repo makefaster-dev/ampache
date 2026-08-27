@@ -162,6 +162,11 @@ final class UserEditView extends AbstractView
         return (string) $this->client->username;
     }
 
+    public function getWebPath(): string
+    {
+        return AmpConfig::get_web_path();
+    }
+
     public function getWebsite(): string
     {
         return (string) $this->client->website;
