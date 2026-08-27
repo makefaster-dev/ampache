@@ -38,6 +38,7 @@ use Ampache\Module\Authorization\GuiGatekeeperInterface;
 use Ampache\Module\System\Core;
 use Ampache\Module\Util\RequestParserInterface;
 use Ampache\Module\Util\UiInterface;
+use Ampache\Repository\AlbumRepositoryInterface;
 use Ampache\Repository\Model\User;
 use Ampache\Repository\VideoRepositoryInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -53,6 +54,7 @@ final readonly class ShowAction implements ApplicationActionInterface
         private ConfigContainerInterface $configContainer,
         private VideoRepositoryInterface $videoRepository,
         private StatsFormViewFactoryInterface $statsFormViewFactory,
+        private AlbumRepositoryInterface $albumRepository,
     ) {}
 
     public function run(ServerRequestInterface $request, GuiGatekeeperInterface $gatekeeper): ?ResponseInterface
@@ -87,7 +89,8 @@ final readonly class ShowAction implements ApplicationActionInterface
             $this->statsFormViewFactory->createBrowse()->render(),
             $this->videoRepository,
             AmpConfig::get_web_path(),
-            $gatekeeper->mayAccess(AccessTypeEnum::INTERFACE, AccessLevelEnum::USER)
+            $gatekeeper->mayAccess(AccessTypeEnum::INTERFACE, AccessLevelEnum::USER),
+            $this->albumRepository
         )->render();
 
         // Show the Footer

@@ -43,12 +43,10 @@ use Ampache\Module\Util\Ui;
     <?php show_now_playing(); ?>
 </div>
 <?php } ?>
-<?php if ($this->showMomentAlbums()) {
-    echo $this->raw(Ajax::observe('window', 'load', Ajax::action($this->getRandomAlbumAction(), 'random_albums'))); ?>
+<?php // Heresy: the panel arrives server-rendered so the largest paint does not wait on a post-load round trip?>
+<?php if ($this->showMomentAlbums()) { ?>
 <div id="random_selection" class="random_selection">
-    <?php Ui::show_box_top(T_('Albums of the Moment'));
-    echo T_('Loading...');
-    Ui::show_box_bottom(); ?>
+    <?php echo $this->raw($this->getRandomAlbums()); ?>
 </div>
 <?php } ?>
 <?php if ($this->showMomentVideos()) {
