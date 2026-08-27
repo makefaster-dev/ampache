@@ -3,9 +3,20 @@
 // Heresy: the list must stay in the same order as Gui/Asset/ScriptsView::LIBRARIES.
 import { readFileSync, writeFileSync, mkdirSync, statSync, utimesSync } from "node:fs";
 
+// Heresy: only the widget modules the app calls (dialog, sortable, autocomplete) and their
+// Heresy: dependencies ride along, instead of the full widget library distribution
+const UI_MODULES = [
+    "version", "widget", "position", "data", "disable-selection", "focusable",
+    "form-reset-mixin", "jquery-patch", "keycode", "labels", "plugin", "scroll-parent",
+    "safe-active-element", "safe-blur", "tabbable", "unique-id",
+    "widgets/mouse", "widgets/draggable", "widgets/resizable", "widgets/checkboxradio",
+    "widgets/controlgroup", "widgets/button", "widgets/dialog", "widgets/sortable",
+    "widgets/menu", "widgets/autocomplete",
+].map((name) => `node_modules/jquery-ui/ui/${name}.js`);
+
 const SOURCES = [
     "public/lib/components/jquery/jquery.min.js",
-    "public/lib/components/jquery-ui/jquery-ui.min.js",
+    ...UI_MODULES,
     "public/lib/modules/prettyphoto/js/jquery.prettyPhoto.min.js",
     "public/lib/components/tag-it/js/tag-it.min.js",
     "public/lib/components/js-cookie/js.cookie.js",
