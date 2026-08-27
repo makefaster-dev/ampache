@@ -38,16 +38,15 @@ use Override;
  */
 final class StylesheetsView extends AbstractView
 {
+    // Heresy: only the sheets every page actually uses; upload, stats and slider widgets link
+    // Heresy: their own css where they render, so shared pages stop shipping those rules
     private const array LIBRARIES = [
         '/lib/modules/prettyphoto/css/prettyPhoto.min.css',
         '/templates/jquery-ui.custom.css',
         '/templates/jquery-editdialog.css',
         '/lib/modules/jquery-ui-ampache/jquery-ui.min.css',
         '/lib/components/tag-it/css/jquery.tagit.css',
-        '/lib/modules/rhinoslider/css/rhinoslider-1.05.css',
-        '/lib/components/datetimepicker/jquery.datetimepicker.min.css',
         '/lib/components/jquery-contextmenu/jquery.contextMenu.min.css',
-        '/lib/components/filepond/filepond.min.css',
     ];
 
     public function __construct(
@@ -90,6 +89,66 @@ final class StylesheetsView extends AbstractView
         }
 
         return $libraries;
+    }
+
+    /**
+     * Heresy: every render-blocking screen stylesheet concatenated into one inline block, so first
+     * Heresy: paint costs zero CSS round trips. Relative url() references are rewritten to absolute
+     * Heresy: paths because the rules no longer live at their file's url.
+     */
+    public function getInlineScreenCss(): string
+    {
+        $root  = realpath(__DIR__ . '/../../../public');
+        $paths = [];
+        foreach (self::LIBRARIES as $path) {
+            $paths[] = $path;
+        }
+
+        $base = AmpConfig::get('theme_css_base', ['default.css', 'screen']);
+        if ($base === null) {
+            $base = ['default.css', 'screen'];
+        }
+
+        if (is_string($base)) {
+            $base = [$base];
+        }
+
+        foreach ((array) $base as $entry) {
+            if (((string) ($entry[1] ?? 'screen')) === 'screen') {
+                $paths[] = $this->getThemePath() . '/' . (string) $entry[0];
+            }
+        }
+
+        $paths[] = '/templates/base.css';
+        $paths[] = $this->getThemePath() . '/' . $this->getThemeColor() . '.css';
+
+        $css = '';
+        foreach ($paths as $path) {
+            $file = $root . $path;
+            if (!is_file($file)) {
+                continue;
+            }
+
+            $sheet = (string) file_get_contents($file);
+            $sheet = (string) preg_replace('/^@charset[^;]+;/i', '', $sheet);
+            $dir   = dirname($path);
+            $sheet = (string) preg_replace_callback(
+                '/url\(\s*([\'"]?)(?!data:|https?:|\/\/|\/|#)([^\'")]+)\1\s*\)/i',
+                function (array $matches) use ($dir): string {
+                    $target = $dir . '/' . $matches[2];
+                    // Heresy: collapse ../ segments so the emitted path is canonical
+                    while (preg_match('/[^\/]+\/\.\.\//', $target)) {
+                        $target = (string) preg_replace('/[^\/]+\/\.\.\//', '', $target, 1);
+                    }
+
+                    return 'url(' . $this->webPath . $target . ')';
+                },
+                $sheet
+            );
+            $css .= $sheet . "\n";
+        }
+
+        return $css;
     }
 
     public function getPrintUrl(): string

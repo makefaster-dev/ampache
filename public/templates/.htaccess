@@ -1,7 +1,8 @@
 # Apache 2.4
 <IfModule mod_authz_core.c>
     Require all denied
-    <FilesMatch "\.css$|\.gif$">
+    # Heresy: .css.br/.css.gz are the precompressed siblings the rewrite layer serves
+    <FilesMatch "\.css(\.br|\.gz)?$|\.gif$">
         Require all granted
     </FilesMatch>
 </IfModule>
@@ -10,7 +11,7 @@
 <IfModule mod_access.c>
     Order deny,allow
     Deny from all
-    <Files ~ "\.css$|\.gif$">
+    <Files ~ "\.css(\.br|\.gz)?$|\.gif$">
         Allow from all
     </Files>
 </IfModule>

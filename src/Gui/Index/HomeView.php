@@ -30,10 +30,18 @@ use Ampache\Gui\Browse\DashboardFormView;
 use Ampache\Gui\Stats\RecentlyPlayedMode;
 use Ampache\Gui\Stats\RecentlyPlayedView;
 use Ampache\Gui\View\AbstractView;
+use Ampache\Module\Authorization\Access;
+use Ampache\Module\Authorization\AccessLevelEnum;
+use Ampache\Module\Authorization\AccessTypeEnum;
+use Ampache\Module\Catalog\Catalog;
+use Ampache\Module\Playback\Stream_Playlist;
 use Ampache\Module\Statistics\Stats;
 use Ampache\Module\System\Plugin\Plugin;
 use Ampache\Module\System\Plugin\PluginTypeEnum;
+use Ampache\Module\Util\Ui;
 use Ampache\Plugin\PluginDisplayHomeInterface;
+use Ampache\Repository\AlbumRepositoryInterface;
+use Ampache\Repository\Model\LibraryItemEnum;
 use Ampache\Repository\Model\Song;
 use Ampache\Repository\Model\User;
 use Ampache\Repository\VideoRepositoryInterface;
@@ -50,6 +58,7 @@ final class HomeView extends AbstractView
         private readonly VideoRepositoryInterface $videoRepository,
         private readonly string $webPath,
         private readonly bool $mayUse,
+        private readonly AlbumRepositoryInterface $albumRepository,
     ) {}
 
     /**
@@ -101,6 +110,54 @@ final class HomeView extends AbstractView
         return (AmpConfig::get('album_group'))
             ? '?page=index&action=random_albums'
             : '?page=index&action=random_album_disks';
+    }
+
+    /**
+     * Heresy: the panel's first contents render on the server with the rest of the page, so the
+     * Heresy: largest paint does not wait for a post-load round trip; the refresh button keeps
+     * Heresy: using the ajax action to swap in a new selection.
+     */
+    public function getRandomAlbums(): string
+    {
+        $moment = AmpConfig::get_int('of_the_moment');
+        if (!$moment > 0) {
+            $moment = 6;
+        }
+
+        $userId = $this->user?->id ?: -1;
+        if (AmpConfig::get('album_group')) {
+            $type      = LibraryItemEnum::ALBUM;
+            $objectIds = $this->albumRepository->getRandom($userId, $moment);
+        } else {
+            $type      = LibraryItemEnum::ALBUM_DISK;
+            $objectIds = $this->albumRepository->getRandomAlbumDisk($userId, $moment);
+        }
+
+        if ($objectIds === []) {
+            if (
+                Access::check(AccessTypeEnum::INTERFACE, AccessLevelEnum::MANAGER)
+                && Catalog::get_all_catalogs() === []
+            ) {
+                /* HINT: %1 and %2 surround "add a Catalog" to make it into a link */
+                return sprintf(
+                    T_('No Catalog configured yet. To start streaming your media, you now need to %1$s add a Catalog %2$s'),
+                    '<a href="' . AmpConfig::get_web_path('/admin') . '/catalog.php?action=show_add_catalog">',
+                    '</a>.<br /><br />'
+                );
+            }
+
+            return '<!-- None found -->';
+        }
+
+        return new RandomAlbumsView(
+            $type,
+            $objectIds,
+            Ui::is_grid_view('album'),
+            (bool) AmpConfig::get('directplay'),
+            Stream_Playlist::check_autoplay_next(),
+            Stream_Playlist::check_autoplay_append(),
+            Access::check(AccessTypeEnum::INTERFACE, AccessLevelEnum::USER) && (bool) AmpConfig::get('ratings')
+        )->render();
     }
 
     public function getRecentlyPlayed(): string

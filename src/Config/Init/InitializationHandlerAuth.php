@@ -47,6 +47,12 @@ final readonly class InitializationHandlerAuth implements InitializationHandlerI
             throw new RequireAuthException();
         }
 
+        // Heresy: replace the session nocache limiter with a short private freshness window,
+        // Heresy: so quick revisits and back/forward repaint from the browser cache instead of a server round trip
+        header('Cache-Control: private, max-age=60');
+        header_remove('Expires');
+        header_remove('Pragma');
+
         // Load the Preferences from the database
         Preference::init();
     }

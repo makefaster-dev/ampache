@@ -27,14 +27,14 @@ declare(strict_types=1);
 
 /** @var Ampache\Gui\Asset\StylesheetsView $this */
 ?>
-<?php foreach ($this->getLibraries() as $url) { ?>
-<link rel="stylesheet" href="<?php echo $this->e($url); ?>" type="text/css" media="screen">
-<?php } ?>
-<?php foreach ($this->getThemeSheets() as $sheet) { ?>
+<?php // Heresy: the shared screen stylesheets arrive inline, so first paint needs no CSS round trips?>
+<style media="screen"><?php echo $this->raw($this->getInlineScreenCss()); ?></style>
+<?php foreach ($this->getThemeSheets() as $sheet) {
+    if ($sheet['media'] === 'screen') {
+        continue;
+    } ?>
 <link rel="stylesheet" href="<?php echo $this->e($sheet['url']); ?>" type="text/css" media="<?php echo $this->e($sheet['media']); ?>">
 <?php } ?>
-<link rel="stylesheet" href="<?php echo $this->e($this->getBaseUrl()); ?>" type="text/css" media="screen">
-<link rel="stylesheet" href="<?php echo $this->e($this->getColourUrl()); ?>" type="text/css" media="screen">
 <link rel="stylesheet" href="<?php echo $this->e($this->getPrintUrl()); ?>" type="text/css" media="print">
 <?php if ($this->showRtl()) { ?>
 <link rel="stylesheet" href="<?php echo $this->e($this->getRtlUrl()); ?>" type="text/css" media="screen">

@@ -123,6 +123,11 @@ final class GraphsView extends AbstractView
         return $this->userId;
     }
 
+    public function getWebPath(): string
+    {
+        return $this->webPath;
+    }
+
     public function getZoom(): string
     {
         return $this->zoom;

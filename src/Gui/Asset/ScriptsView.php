@@ -47,12 +47,13 @@ final class ScriptsView extends AbstractView
         ['/lib/components/tag-it/js/tag-it.min.js', false],
         ['/lib/components/js-cookie/js.cookie.js', false],
         ['/lib/components/jscroll/jquery.jscroll.min.js', false],
-        ['/lib/components/jquery-qrcode/jquery.qrcode.min.js', true],
-        ['/lib/modules/rhinoslider/js/rhinoslider-1.05.min.js', true],
-        ['/lib/components/datetimepicker/jquery.datetimepicker.full.min.js', true],
         ['/lib/components/filepond/filepond.min.js', false],
         ['/lib/components/jquery-contextmenu/jquery.contextMenu.js', false],
     ];
+
+    // Heresy: the parser-blocking subset above, prebuilt into one file by `npm run build`
+    // Heresy: (resources/scripts/merge-vendor-js.mjs) so boot costs one request instead of eight
+    private const string VENDOR_BUNDLE = '/dist/vendor.js';
 
     public function __construct(
         private readonly EnvironmentInterface $environment,
@@ -95,7 +96,18 @@ final class ScriptsView extends AbstractView
     public function getLibraries(): array
     {
         $libraries = [];
+        $bundle    = __DIR__ . '/../../../public' . self::VENDOR_BUNDLE;
+        $merged    = is_file($bundle);
+        if ($merged) {
+            $libraries[] = ['url' => $this->webPath . self::VENDOR_BUNDLE . '?v=' . (string) filemtime($bundle), 'defer' => false];
+        }
+
         foreach (self::LIBRARIES as [$path, $defer]) {
+            // Heresy: blocking libraries already ride in the merged bundle when it exists
+            if ($merged && !$defer) {
+                continue;
+            }
+
             $libraries[] = ['url' => $this->webPath . $path, 'defer' => $defer];
         }
 

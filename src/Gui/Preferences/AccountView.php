@@ -112,6 +112,11 @@ final class AccountView extends AbstractView
         return $this->client->getId();
     }
 
+    public function getWebPath(): string
+    {
+        return $this->webPath;
+    }
+
     public function getWebsite(): string
     {
         return (string) $this->client->website;
