@@ -38,16 +38,15 @@ use Override;
  */
 final class StylesheetsView extends AbstractView
 {
+    // Heresy: only the sheets every page actually uses; upload, stats and slider widgets link
+    // Heresy: their own css where they render, so shared pages stop shipping those rules
     private const array LIBRARIES = [
         '/lib/modules/prettyphoto/css/prettyPhoto.min.css',
         '/templates/jquery-ui.custom.css',
         '/templates/jquery-editdialog.css',
         '/lib/modules/jquery-ui-ampache/jquery-ui.min.css',
         '/lib/components/tag-it/css/jquery.tagit.css',
-        '/lib/modules/rhinoslider/css/rhinoslider-1.05.css',
-        '/lib/components/datetimepicker/jquery.datetimepicker.min.css',
         '/lib/components/jquery-contextmenu/jquery.contextMenu.min.css',
-        '/lib/components/filepond/filepond.min.css',
     ];
 
     public function __construct(

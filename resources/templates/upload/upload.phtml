@@ -67,6 +67,8 @@ Ui::show_box_top(T_('Upload')); ?>
 </div>
 
 <link rel="stylesheet" href="<?php echo $this->e($this->getWebPath()); ?>/lib/components/wunderbaum/wunderbaum.css" type="text/css" media="screen">
+<?php // Heresy: the upload widget's stylesheet loads here instead of inside every document?>
+<link rel="stylesheet" href="<?php echo $this->e($this->getWebPath()); ?>/lib/components/filepond/filepond.min.css" type="text/css" media="screen">
 <link rel="stylesheet" href="<?php echo $this->e($this->getWebPath()); ?>/templates/file-upload.css" type="text/css" media="screen">
 <script src="<?php echo $this->e($this->getWebPath()); ?>/lib/components/wunderbaum/wunderbaum.umd.min.js"></script>
 
