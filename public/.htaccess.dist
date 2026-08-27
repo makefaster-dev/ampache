@@ -66,3 +66,45 @@
         Deny from all
     </FilesMatch>
 </IfModule>
+
+# Heresy: serve precompressed .br/.gz siblings (built by `npm run precompress`)
+# Heresy: instead of re-compressing static assets on every request.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{HTTP:Accept-Encoding} br
+    RewriteCond %{REQUEST_FILENAME}\.br -f
+    RewriteRule ^(.+)\.(css|js|mjs|svg|json)$ $1.$2.br [QSA,L]
+
+    RewriteCond %{HTTP:Accept-Encoding} gzip
+    RewriteCond %{REQUEST_FILENAME}\.gz -f
+    RewriteRule ^(.+)\.(css|js|mjs|svg|json)$ $1.$2.gz [QSA,L]
+</IfModule>
+
+# Heresy: .br would otherwise be treated as the Breton language suffix
+RemoveLanguage .br
+
+<FilesMatch "\.(css|js|mjs|svg|json)\.br$">
+    Header set Content-Encoding br
+    SetEnv no-gzip 1
+    SetEnv no-brotli 1
+</FilesMatch>
+<FilesMatch "\.(css|js|mjs|svg|json)\.gz$">
+    Header set Content-Encoding gzip
+    SetEnv no-gzip 1
+    SetEnv no-brotli 1
+</FilesMatch>
+
+AddType text/css .css.br
+AddType application/javascript .js.br .mjs.br
+AddType image/svg+xml .svg.br
+AddType application/json .json.br
+AddType text/css .css.gz
+AddType application/javascript .js.gz .mjs.gz
+AddType image/svg+xml .svg.gz
+AddType application/json .json.gz
+
+# Heresy: cache negotiated responses per encoding
+<FilesMatch "\.(css|js|mjs|svg|json)$">
+    Header append Vary Accept-Encoding
+</FilesMatch>
