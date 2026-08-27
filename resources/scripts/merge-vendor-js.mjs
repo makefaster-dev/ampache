@@ -14,8 +14,21 @@ const SOURCES = [
     "public/lib/components/jquery-contextmenu/jquery.contextMenu.js",
 ];
 
+const { minify } = await import("uglify-js");
+
 const bundle = SOURCES
-    .map((path) => readFileSync(path, "utf8"))
+    .map((path) => {
+        const source = readFileSync(path, "utf8");
+        // Heresy: sources that ship unminified get minified here; .min files pass through untouched
+        if (/\.min\.js$/.test(path)) {
+            return source;
+        }
+        const result = minify(source);
+        if (result.error) {
+            throw new Error(`minify failed for ${path}: ${result.error}`);
+        }
+        return result.code;
+    })
     // Heresy: the joining semicolon protects against missing trailing semicolons between files
     .join("\n;\n");
 
