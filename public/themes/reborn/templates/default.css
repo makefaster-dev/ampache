@@ -20,10 +20,16 @@
  *
  */
 
-/* Heresy: the woff2 file is subset to the unicode ranges the UI renders, a fraction of the full-coverage woff */
+/* Heresy: the font is split by unicode-range so a page only downloads the script slices it renders */
 @font-face {
     font-family: 'DejaVuSansCondensed';
-    src: url('fonts/dejavusanscondensed.woff2') format('woff2'), url('fonts/dejavusanscondensed.woff') format('woff'), url('fonts/dejavusanscondensed.ttf') format('truetype');
+    src: url('fonts/dejavusanscondensed-latin.woff2') format('woff2'), url('fonts/dejavusanscondensed.woff') format('woff'), url('fonts/dejavusanscondensed.ttf') format('truetype');
+    unicode-range: U+0000-024F, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF, U+2200-22FF;
+}
+@font-face {
+    font-family: 'DejaVuSansCondensed';
+    src: url('fonts/dejavusanscondensed-ext.woff2') format('woff2'), url('fonts/dejavusanscondensed.woff') format('woff'), url('fonts/dejavusanscondensed.ttf') format('truetype');
+    unicode-range: U+0300-03FF, U+0400-052F, U+1E00-1FFF;
 }
 
 /* --------------------------
