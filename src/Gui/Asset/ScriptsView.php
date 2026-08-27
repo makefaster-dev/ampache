@@ -54,6 +54,10 @@ final class ScriptsView extends AbstractView
         ['/lib/components/jquery-contextmenu/jquery.contextMenu.js', false],
     ];
 
+    // Heresy: the parser-blocking subset above, prebuilt into one file by `npm run build`
+    // Heresy: (resources/scripts/merge-vendor-js.mjs) so boot costs one request instead of eight
+    private const string VENDOR_BUNDLE = '/dist/vendor.js';
+
     public function __construct(
         private readonly EnvironmentInterface $environment,
         private readonly string $webPath,
@@ -95,7 +99,18 @@ final class ScriptsView extends AbstractView
     public function getLibraries(): array
     {
         $libraries = [];
+        $bundle    = __DIR__ . '/../../../public' . self::VENDOR_BUNDLE;
+        $merged    = is_file($bundle);
+        if ($merged) {
+            $libraries[] = ['url' => $this->webPath . self::VENDOR_BUNDLE . '?v=' . (string) filemtime($bundle), 'defer' => false];
+        }
+
         foreach (self::LIBRARIES as [$path, $defer]) {
+            // Heresy: blocking libraries already ride in the merged bundle when it exists
+            if ($merged && !$defer) {
+                continue;
+            }
+
             $libraries[] = ['url' => $this->webPath . $path, 'defer' => $defer];
         }
 
